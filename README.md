@@ -5,7 +5,7 @@
   <a href="https://github.com/michaelmsonne/Public"><img src="https://img.shields.io/github/downloads/michaelmsonne/Public/total.svg" alt="Total Downloads"></a>
   <a href="https://www.linkedin.com/in/michaelmsonne/"><img alt="Made by" src="https://img.shields.io/static/v1?label=made%20by&message=Michael%20Morten%20Sonne&color=04D361"></a>
   <a href="https://github.com/michaelmsonne/Public/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/michaelmsonne/Public"></a>
-  <a href="https://github.com/michaelmsonne/Public/pulls"><img alt="GitHub pull requests" src="https://img.shields.io/github/issues-pr/michaelmsonne/Public"></a>
+  <a href="https://github.com/michaelmsonne/Public/pulls"><img alt="GitHub pull requests"  src="https://img.shields.io/github/issues-pr/michaelmsonne/Public"></a>
   <a href="https://github.com/michaelmsonne/Public"><img src="https://img.shields.io/github/languages/code-size/Public/Public.svg"></a>
   <img src="https://visitor-badge.laobi.icu/badge?page_id=michaelmsonne.Public.README" alt="Visitors">
   <a href="https://github.com/michaelmsonne/Public/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a><br>
