@@ -166,11 +166,11 @@ $signature = Get-AuthenticodeSignature -FilePath $outputPath
 $signer = $signature.SignerCertificate.Subject
 
 if ($signature.Status -ne 'Valid') {
-    Write-Warning "Authenticode signature check FAILED for '$outputPath': $($signature.Status) - $($signature.StatusMessage)"
+    Write-Host "Signature check FAILED - Status: $($signature.Status), Details: $($signature.StatusMessage)" -ForegroundColor Red
 }
 elseif ($signer -notmatch 'O=Microsoft Corporation') {
-    Write-Warning "'$outputPath' has a valid signature, but is not signed by Microsoft Corporation. Signer: $signer"
+    Write-Host "Signature check WARNING - valid signature, but not Microsoft Corporation. Signer: $signer" -ForegroundColor Yellow
 }
 else {
-    Write-Output "Signature verified - Status: $($signature.Status), Signer: $signer"
+    Write-Host "Signature verified - Status: $($signature.Status), Signer: $signer" -ForegroundColor Green
 }
