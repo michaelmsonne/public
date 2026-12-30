@@ -20,7 +20,7 @@
   <a href="https://github.com/michaelmsonne/Public/discussions">Ask a Question</a>
 </div>
 
-Repository of scripts and so on from my blog <a href="https://blog.sonnes.cloud/" target="_blank">https://blog.sonnes.cloud/</a> and these are linked from individual blog posts over here if that is the case.
+Repository of scripts and so on from my blog <a href="https://blog.sonnes.cloud/" target="_blank">https://blog.sonnes.cloud/</a> and these are linked from individual blog posts over here if that is the case. Some is also here just to be public...
 
 Some scripts is also here **just to be public** - and not showed on my blog etc.
 
