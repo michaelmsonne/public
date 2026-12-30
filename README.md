@@ -1,4 +1,25 @@
 # Public Scripts Repository
+
+<p align="center">
+  <a href="https://github.com/michaelmsonne/Public/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/michaelmsonne/Public?include_prereleases&logo=github"></a>
+  <a href="https://github.com/michaelmsonne/Public"><img src="https://img.shields.io/github/downloads/michaelmsonne/Public/total.svg" alt="Total Downloads"></a>
+  <a href="https://www.linkedin.com/in/michaelmsonne/"><img alt="Made by" src="https://img.shields.io/static/v1?label=made%20by&message=Michael%20Morten%20Sonne&color=04D361"></a>
+  <a href="https://github.com/michaelmsonne/Public/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/michaelmsonne/Public"></a>
+  <a href="https://github.com/michaelmsonne/Public/pulls"><img alt="GitHub pull requests" src="https://img.shields.io/github/issues-pr/michaelmsonne/Public"></a>
+  <a href="https://github.com/michaelmsonne/Public"><img src="https://img.shields.io/github/languages/code-size/Public/Public.svg"></a>
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=michaelmsonne.Public.README" alt="Visitors">
+  <a href="https://github.com/michaelmsonne/Public/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a><br>
+  <a href="https://www.buymeacoffee.com/sonnes" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 30px !important;width: 117px !important;"></a>
+</p>
+
+<div align="center">
+  <a href="https://github.com/michaelmsonne/Public/issues/new?assignees=&labels=bug&template=01_BUG_REPORT.md&title=bug%3A+">Report a Bug</a>
+  ·
+  <a href="https://github.com/michaelmsonne/Public/issues/new?assignees=&labels=enhancement&template=02_FEATURE_REQUEST.md&title=feat%3A+">Request a Feature</a>
+  .
+  <a href="https://github.com/michaelmsonne/Public/discussions">Ask a Question</a>
+</div>
+
 Repository of scripts and so on from my blog <a href="https://blog.sonnes.cloud/" target="_blank">https://blog.sonnes.cloud/</a> and these are linked from individual blog posts over here if that is the case.
 
 Some scripts is also here **just to be public** - and not showed on my blog etc.
