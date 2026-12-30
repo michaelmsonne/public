@@ -17,6 +17,9 @@
         - Download the installer to C:\Temp, showing a live progress bar via a BITS transfer
         - Read the downloaded file's version info (FileDescription/FileVersion) and rename it to a
           descriptive filename, e.g. "Global Secure Access Client_<version>.exe"
+        - Verify the downloaded installer's Authenticode signature and confirm it is signed by
+          Microsoft Corporation, warning (without stopping) if the signature is missing/invalid or
+          signed by a different publisher
 
         End URL will be like: https://gsa-installers-prod-ehchedbkcjeqg3hp.b01.azurefd.net/installers/preview/GlobalSecureAccessInstaller_2.35.136.exe
 
@@ -156,4 +159,18 @@ if ($fileDescription -and $fileVersion) {
 }
 else {
     Write-Warning "Could not read file description/version from '$outputPath'; keeping original filename."
+}
+
+# Verify the downloaded installer is Authenticode-signed, and by whom, before anyone runs it
+$signature = Get-AuthenticodeSignature -FilePath $outputPath
+$signer = $signature.SignerCertificate.Subject
+
+if ($signature.Status -ne 'Valid') {
+    Write-Warning "Authenticode signature check FAILED for '$outputPath': $($signature.Status) - $($signature.StatusMessage)"
+}
+elseif ($signer -notmatch 'O=Microsoft Corporation') {
+    Write-Warning "'$outputPath' has a valid signature, but is not signed by Microsoft Corporation. Signer: $signer"
+}
+else {
+    Write-Output "Signature verified - Status: $($signature.Status), Signer: $signer"
 }

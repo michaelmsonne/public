@@ -19,6 +19,7 @@ https://gsa-installers-prod-ehchedbkcjeqg3hp.b01.azurefd.net/installers/preview/
 - Resolves the `aka.ms` link through any redirects (including a OneDrive share link, if Microsoft happens to serve one) to the final direct download URL.
 - Downloads the installer using a BITS transfer, showing a live progress bar (percentage and MB transferred).
 - Reads the downloaded `.exe`'s version info (`FileDescription`/`FileVersion`) and renames it to a descriptive filename, e.g. `Global Secure Access Client_2.35.136.0.exe`.
+- Verifies the downloaded installer's Authenticode signature and confirms it is signed by Microsoft Corporation, warning (without stopping) if the signature is missing/invalid or signed by a different publisher.
 - Creates the destination folder automatically if it doesn't already exist.
 
 ## Prerequisites
@@ -51,3 +52,4 @@ https://gsa-installers-prod-ehchedbkcjeqg3hp.b01.azurefd.net/installers/preview/
 
 - The script only downloads the installer - it does **not** silently install it. Run the downloaded `.exe` yourself (optionally with its own silent-install switches) once it has finished downloading.
 - If the downloaded file's version info can't be read, the file keeps its original name from the download response instead of being renamed.
+- The Authenticode signature check is informational: a failed/unexpected signer only produces a warning, it does not stop the script or delete the file. Always review the warning before running an installer whose signature check did not pass.
