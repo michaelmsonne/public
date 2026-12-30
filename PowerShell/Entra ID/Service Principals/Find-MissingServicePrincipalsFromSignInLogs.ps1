@@ -5,7 +5,7 @@
      Created by:    Michael Morten Sonne
      Organization:  Sonne´s Cloud
      Filename:      Find-MissingServicePrincipalsFromSignInLogs.ps1
-     Version:       1.3
+     Version:       1.4
     ===========================================================================
     .SYNOPSIS
         Identifies applications from sign-in logs that are missing as service principals in Entra ID.
@@ -46,7 +46,7 @@
         via a thread-safe logging function.
 
     .NOTES
-        Requires:    Microsoft.Graph.Authentication, Microsoft.Graph.Reports
+        Requires:    Microsoft.Graph.Authentication, Microsoft.Graph.Reports, Microsoft.Graph.Applications
         Permissions: AuditLog.Read.All, Application.Read.All
         License:     Entra ID P1 or higher (sign-in logs require P1/P2)
 
@@ -232,7 +232,8 @@ Write-Step "Checking required modules"
 
 $requiredModules = @(
     'Microsoft.Graph.Authentication',
-    'Microsoft.Graph.Reports'
+    'Microsoft.Graph.Reports',
+    'Microsoft.Graph.Applications'
 )
 
 foreach ($module in $requiredModules) {

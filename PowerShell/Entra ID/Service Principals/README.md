@@ -43,7 +43,7 @@ The *Find* script surfaces exactly which `appId`s (clients) and `resourceId`s (r
 
 | Script | Required Graph modules | Delegated permissions |
 |--------|------------------------|-----------------------|
-| `Find-MissingServicePrincipalsFromSignInLogs.ps1` | `Microsoft.Graph.Authentication`, `Microsoft.Graph.Reports` | `AuditLog.Read.All`, `Application.Read.All` |
+| `Find-MissingServicePrincipalsFromSignInLogs.ps1` | `Microsoft.Graph.Authentication`, `Microsoft.Graph.Reports`, `Microsoft.Graph.Applications` | `AuditLog.Read.All`, `Application.Read.All` |
 | `CreateMissingServicePrincipals.ps1` | `Microsoft.Graph.Authentication`, `Microsoft.Graph.Applications` | `Application.ReadWrite.All` |
 
 ### Install the Microsoft Graph modules
