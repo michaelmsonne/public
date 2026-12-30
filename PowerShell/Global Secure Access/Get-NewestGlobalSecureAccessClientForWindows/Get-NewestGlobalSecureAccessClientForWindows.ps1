@@ -17,9 +17,11 @@
         - Download the installer to C:\Temp, showing a live progress bar via a BITS transfer
         - Read the downloaded file's version info (FileDescription/FileVersion) and rename it to a
           descriptive filename, e.g. "Global Secure Access Client_<version>.exe"
-        - Verify the downloaded installer's Authenticode signature and confirm it is signed by
-          Microsoft Corporation, warning (without stopping) if the signature is missing/invalid or
-          signed by a different publisher
+        - Verify the downloaded installer's Authenticode signature, confirm it is signed by
+          Microsoft Corporation, and confirm the certificate chain roots up to the pinned
+          Microsoft Root Certificate Authority 2011 thumbprint
+          (8F43288AD272F3103B6FB1428485EA3014C0BCFE) - printing a color-coded pass/fail result
+          without stopping the script
 
         End URL will be like: https://gsa-installers-prod-ehchedbkcjeqg3hp.b01.azurefd.net/installers/preview/GlobalSecureAccessInstaller_2.35.136.exe
 
@@ -161,16 +163,34 @@ else {
     Write-Warning "Could not read file description/version from '$outputPath'; keeping original filename."
 }
 
-# Verify the downloaded installer is Authenticode-signed, and by whom, before anyone runs it
+# Verify the downloaded installer is Authenticode-signed, and chains up to the expected
+# Microsoft root certificate (strongest check - a spoofed/look-alike "Microsoft Corporation"
+# signer would not chain to this specific, pinned root CA thumbprint)
+$expectedRootThumbprint = '8F43288AD272F3103B6FB1428485EA3014C0BCFE' # Microsoft Root Certificate Authority 2011
 $signature = Get-AuthenticodeSignature -FilePath $outputPath
 $signer = $signature.SignerCertificate.Subject
+
+$rootThumbprint = $null
+if ($signature.SignerCertificate) {
+    $chain = New-Object System.Security.Cryptography.X509Certificates.X509Chain
+    try {
+        $chain.Build($signature.SignerCertificate) | Out-Null
+        $rootThumbprint = $chain.ChainElements[$chain.ChainElements.Count - 1].Certificate.Thumbprint
+    }
+    finally {
+        $chain.Dispose()
+    }
+}
 
 if ($signature.Status -ne 'Valid') {
     Write-Host "Signature check FAILED - Status: $($signature.Status), Details: $($signature.StatusMessage)" -ForegroundColor Red
 }
 elseif ($signer -notmatch 'O=Microsoft Corporation') {
-    Write-Host "Signature check WARNING - valid signature, but not Microsoft Corporation. Signer: $signer" -ForegroundColor Yellow
+    Write-Host "Signature check FAILED - valid signature, but not Microsoft Corporation. Signer: $signer" -ForegroundColor Red
+}
+elseif ($rootThumbprint -ne $expectedRootThumbprint) {
+    Write-Host "Signature check FAILED - signed by '$signer', but does not chain to the expected Microsoft root CA (expected thumbprint $expectedRootThumbprint, found $rootThumbprint)." -ForegroundColor Red
 }
 else {
-    Write-Host "Signature verified - Status: $($signature.Status), Signer: $signer" -ForegroundColor Green
+    Write-Host "Signature verified - Status: $($signature.Status), Signer: $signer, Root CA thumbprint: $rootThumbprint" -ForegroundColor Green
 }
