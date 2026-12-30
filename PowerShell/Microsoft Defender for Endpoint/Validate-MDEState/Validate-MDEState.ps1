@@ -7,6 +7,7 @@
 	 Organization: 	Sonne´s Cloud
 	 Blog:          https://blog.sonnes.cloud
 	 Filename:     	Validate-MDEState.ps1
+	 Version:       1.1
 	===========================================================================
 
 .SYNOPSIS
@@ -105,6 +106,18 @@
     Optional path to export the full result set as CSV for bulk review across many devices. The
     CSV always contains every collected field.
 
+.PARAMETER OutputJsonPath
+    Optional path to export the full result set as JSON, for collecting results at scale (e.g.
+    ingesting into Log Analytics via the Logs Ingestion API/Data Collector API, or as a custom
+    text/JSON log file tailed by the Azure Monitor Agent). Every record includes a TimeGenerated
+    (UTC) field. By default this writes a single well-formed JSON array; use -JsonLines to write
+    one compact JSON object per line (newline-delimited JSON/NDJSON) instead, which is the format
+    expected when appending to a custom log file collected by the Azure Monitor Agent.
+
+.PARAMETER JsonLines
+    Switch to write -OutputJsonPath as newline-delimited JSON (NDJSON, one compact JSON object per
+    line) instead of a single JSON array. Has no effect unless -OutputJsonPath is also specified.
+
 .EXAMPLE
     .\Validate-MDEState.ps1 -ExpectedOrgId 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
 
@@ -135,9 +148,21 @@
     domain - reusing an already-connected Connect-MgGraph session if one is active, otherwise via
     an unauthenticated lookup. No sign-in is ever required just to use -ResolveTenantName.
 
+.EXAMPLE
+    .\Validate-MDEState.ps1 -ExpectedOrgId 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' -OutputJsonPath C:\Temp\mde-check.json -JsonLines
+
+    Checks the local machine and writes the result as newline-delimited JSON (NDJSON), ready to
+    be collected at scale into Log Analytics - e.g. appended to a custom log file tailed by the
+    Azure Monitor Agent, or POSTed as-is to the Logs Ingestion API/Data Collector API.
+
 .NOTES
     Read-only script. It never writes to the registry and never imports the .reg files it parses.
     Exit code: 0 = every device OK, 1 = at least one issue found, 2 = a device could not be queried.
+
+.CHANGELOG
+    v. 1.0 29-12-2026 - First public release
+    v. 1.1 30-12-2026 - Added -OutputJsonPath/-JsonLines for scale-friendly JSON output (e.g. Log Analytics)
+    
 #>
 [CmdletBinding(DefaultParameterSetName = 'Live')]
 param(
@@ -172,7 +197,13 @@ param(
     [switch]$ResolveTenantName,
 
     # Optional destination for the generated CSV report.
-    [string]$OutputCsvPath
+    [string]$OutputCsvPath,
+
+    # Optional destination for the generated JSON report (e.g. for Log Analytics ingestion).
+    [string]$OutputJsonPath,
+
+    # Writes -OutputJsonPath as newline-delimited JSON (one object per line) instead of a JSON array.
+    [switch]$JsonLines
 )
 
 $ErrorActionPreference = 'Stop'
@@ -1556,6 +1587,29 @@ for ($i = 0; $i -lt $report.Count; $i++) {
 if ($OutputCsvPath) {
     $report | Export-Csv -Path $OutputCsvPath -NoTypeInformation -Encoding UTF8
     Write-Host "`nCSV report written to $OutputCsvPath" -ForegroundColor Cyan
+}
+
+if ($OutputJsonPath) {
+    # TimeGenerated is added as the first property since Log Analytics custom tables (Data
+    # Collector API and Logs Ingestion API/DCR-based tables alike) expect a timestamp column to
+    # anchor each record to, and the registry data collected above has no single "as of" time.
+    $timeGenerated = (Get-Date).ToUniversalTime().ToString('o')
+    # Wrapped in @(...) so a single-device run still serializes as a one-element JSON array,
+    # rather than a bare object, keeping the output shape consistent regardless of device count.
+    $jsonReport = @($report | Select-Object @{ Name = 'TimeGenerated'; Expression = { $timeGenerated } }, *)
+
+    if ($JsonLines) {
+        # Newline-delimited JSON (NDJSON): one compact object per line, no enclosing [ ]. This is
+        # the format expected when appending to a custom log file collected by the Azure Monitor
+        # Agent, and is also easy to tail/forward line-by-line with most log shippers.
+        $jsonReport | ForEach-Object { $_ | ConvertTo-Json -Compress -Depth 5 } |
+            Set-Content -Path $OutputJsonPath -Encoding UTF8
+        Write-Host "`nJSON Lines (NDJSON) report written to $OutputJsonPath" -ForegroundColor Cyan
+    }
+    else {
+        ConvertTo-Json -InputObject $jsonReport -Depth 5 | Set-Content -Path $OutputJsonPath -Encoding UTF8
+        Write-Host "`nJSON report written to $OutputJsonPath" -ForegroundColor Cyan
+    }
 }
 
 if (-not $ExpectedOrgId -or $ExpectedOrgId.Count -eq 0) {

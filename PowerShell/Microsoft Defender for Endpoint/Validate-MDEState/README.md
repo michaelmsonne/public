@@ -81,6 +81,14 @@ reg export "HKLM\SOFTWARE\Microsoft\Windows Advanced Threat Protection" <name>.r
 
 Reuses an already-connected `Connect-MgGraph` session if one is active, otherwise falls back to an unauthenticated lookup. No sign-in is ever required just to use `-ResolveTenantName`.
 
+#### Export as JSON, ready to collect at scale (e.g. Log Analytics)
+
+```powershell
+.\Validate-MDEState.ps1 -ExpectedOrgId 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' -OutputJsonPath C:\Temp\mde-check.json -JsonLines
+```
+
+Writes the result as newline-delimited JSON (NDJSON - one compact JSON object per line, no enclosing `[ ]`), the format expected when appending to a custom log file collected by the Azure Monitor Agent, or when forwarding records line-by-line to another log pipeline. Drop `-JsonLines` to get a single, well-formed JSON array instead (e.g. for `Invoke-RestMethod` against the Log Analytics Logs Ingestion API/Data Collector API, or for manual review). Every record includes a `TimeGenerated` (UTC) field, since Log Analytics custom tables expect a timestamp column.
+
 ## Parameters
 
 | Parameter | Description |
@@ -94,6 +102,8 @@ Reuses an already-connected `Connect-MgGraph` session if one is active, otherwis
 | `-StaleAfterHours` | Hours without a successful cloud upload/connection/heartbeat before a device reporting "Onboarded" is nonetheless flagged as unhealthy (default: `48`). |
 | `-ResolveTenantName` | Switch to additionally resolve each distinct `MdeAadTenantId` found to its tenant display name, default domain name, cloud instance and datacenter region. Opt-in network lookup (the rest of the script is purely local/offline) - see [Tenant name resolution](#tenant-name-resolution) below. |
 | `-OutputCsvPath` | Optional path to export the full result set as CSV for bulk review across many devices. The CSV always contains every collected field. |
+| `-OutputJsonPath` | Optional path to export the full result set as JSON, for collecting results at scale (e.g. Log Analytics via the Logs Ingestion API/Data Collector API, or as a custom log file tailed by the Azure Monitor Agent). Every record includes a `TimeGenerated` (UTC) field. |
+| `-JsonLines` | Switch to write `-OutputJsonPath` as newline-delimited JSON (NDJSON, one compact object per line) instead of a single JSON array. Has no effect unless `-OutputJsonPath` is also specified. |
 
 ## Tenant name resolution (`-ResolveTenantName`)
 
@@ -106,7 +116,7 @@ Each distinct tenant ID found across all devices is only looked up once per run.
 
 ## Output
 
-Each device produces one record with every field below (console output and CSV always contain the full set - fields that could not be collected show `(no value - <reason>)` on screen, or are blank in the CSV).
+Each device produces one record with every field below (console output, CSV and JSON always contain the full set - fields that could not be collected show `(no value - <reason>)` on screen, or are blank/`null` in the CSV/JSON). JSON output additionally includes a `TimeGenerated` (UTC) field.
 
 | Field | Description |
 |---|---|
